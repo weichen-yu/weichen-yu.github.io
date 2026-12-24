@@ -1,2 +1,5 @@
 .codex_tmp/
 .codex/
+.wrangler/
+_ama/.dev.vars*
+_ama/.env*

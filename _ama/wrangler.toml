@@ -1,0 +1,28 @@
+name = "weichen-ama"
+main = "worker.mjs"
+compatibility_date = "2026-01-15"
+workers_dev = true
+preview_urls = false
+
+[vars]
+SITE_ORIGIN = "https://weichen-yu.github.io"
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "weichen-ama"
+# Set this to the UUID returned by wrangler d1 create.
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "781025"
+simple = { limit = 5, period = 60 }
+
+[triggers]
+crons = ["15 0 * * *"]
+
+[observability]
+enabled = false

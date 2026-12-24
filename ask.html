@@ -1,0 +1,128 @@
+<!DOCTYPE HTML>
+<!--
+	Future Imperfect by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html lang="en">
+	<head>
+		<title>Ask Me Anything | Weichen Yu</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+		<link rel="stylesheet" href="assets/css/ask.css" />
+		<link rel="icon" href="images/ask.svg" type="image/svg+xml" />
+	</head>
+	<body class="single is-preload">
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<!-- Header -->
+					<header id="header">
+						<h1><a href="index.html">Home</a></h1>
+						<nav class="links">
+							<ul>
+								<li><a href="education.html">Education</a></li>
+								<li><a href="demo.html">Demo</a></li>
+								<li><a href="index.html#nnl">Research</a></li>
+								<li><a href="posts.html">Posts</a></li>
+								<li><a href="ask.html" aria-current="page">Ask Me Anything</a></li>
+							</ul>
+						</nav>
+						<nav class="main">
+							<ul>
+								<li class="menu">
+									<a class="fa-bars" href="#menu">Menu</a>
+								</li>
+							</ul>
+						</nav>
+					</header>
+
+				<!-- Menu -->
+					<section id="menu">
+						<section>
+							<ul class="links">
+								<li>
+									<a href="index.html"><h3>Home</h3></a>
+								</li>
+								<li>
+									<a href="education.html"><h3>Education</h3></a>
+								</li>
+								<li>
+									<a href="demo.html"><h3>Demo</h3></a>
+								</li>
+								<li>
+									<a href="index.html#nnl"><h3>Research</h3></a>
+								</li>
+								<li>
+									<a href="posts.html"><h3>Posts</h3></a>
+								</li>
+								<li>
+									<a href="ask.html" aria-current="page"><h3>Ask Me Anything</h3></a>
+								</li>
+							</ul>
+						</section>
+					</section>
+
+				<main id="main">
+					<div class="intro">
+						<img src="images/ask.svg" width="162" height="112" alt="" />
+						<h2>Ask me <em>anything</em></h2>
+						<p>Get answers from Weichen Yu’s profile, papers, and posts.</p>
+						<button id="reset" type="button" hidden>
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+							New chat
+						</button>
+					</div>
+
+					<div id="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+					<form id="composer" data-api="" data-sitekey="" autocomplete="off">
+						<textarea id="question" aria-label="Your question" placeholder="What would you like to know?" rows="2" maxlength="600" required></textarea>
+						<div class="toolbar">
+							<span>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h12M9 2v3M13 5C12 12 7 16 3 18M5 9q2 4 6 6m1 6 4.5-11L21 21m-7.4-4h5.8"/></svg>
+								English or 中文
+							</span>
+							<button type="submit" aria-label="Send question" title="Send question (Enter)">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg>
+							</button>
+						</div>
+						<div id="privacy" hidden>
+							<label><input type="checkbox" id="share" autocomplete="off" /> Allow Weichen to save this question for 30 days to improve answers.</label>
+							<p>Questions outside the FAQ go to Cloudflare Workers AI. Please avoid personal details.</p>
+						</div>
+						<div id="challenge"></div>
+					</form>
+
+					<div id="suggestions" role="group" aria-label="Suggested questions">
+						<button type="button">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1" fill="currentColor"/><ellipse cx="12" cy="12" rx="4.3" ry="11" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="4.3" ry="11" transform="rotate(-45 12 12)"/></svg>
+							What do you research?
+						</button>
+						<button type="button">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 12h6m-6 4h4"/></svg>
+							What are your latest papers?
+						</button>
+						<button type="button">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m1 9 11-5 11 5-11 5zM5 11v6q7 5 14 0v-6m3-1v6"/></svg>
+							Where did you study?
+						</button>
+						<button type="button">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>
+							What have you written about?
+						</button>
+					</div>
+					<noscript>Please enable JavaScript to ask a question.</noscript>
+					<p class="contact">Prefer a personal reply? <a href="mailto:wyu3@andrew.cmu.edu">Email Weichen ↗</a></p>
+				</main>
+			</div>
+
+		<script src="assets/js/jquery.min.js"></script>
+		<script src="assets/js/browser.min.js"></script>
+		<script src="assets/js/breakpoints.min.js"></script>
+		<script src="assets/js/util.js"></script>
+		<script src="assets/js/main.js"></script>
+		<script type="module" src="assets/js/ask.js"></script>
+	</body>
+</html>
