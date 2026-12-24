@@ -27,9 +27,13 @@ function loadTurnstile() {
 	if (!loading) {
 		loading = new Promise((resolve, reject) => {
 			const script = document.createElement("script");
-			script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-			script.onload = () => window.turnstile.ready(resolve);
+			window.onAmaTurnstileLoad = () => {
+				delete window.onAmaTurnstileLoad;
+				resolve();
+			};
+			script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onAmaTurnstileLoad";
 			script.onerror = () => {
+				delete window.onAmaTurnstileLoad;
 				loading = null;
 				script.remove();
 				reject(new Error("Verification unavailable"));
