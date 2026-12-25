@@ -1,4 +1,4 @@
-import { classify, topics } from "../assets/js/ask-topics.js";
+import { classify, topics, fallback } from "../assets/js/ask-topics.js";
 
 const model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 const instructions = `You are the Q&A assistant for Weichen Yu’s academic website. Speak about Weichen in the third person.
@@ -39,7 +39,7 @@ async function reserveCall(db) {
 	return result.meta.changes === 1;
 }
 
-async function answerQuestion(env, question, share, mode) {
+async function answerQuestion(env, question, mode, legacyShare) {
 	const { local, topic } = classify(question);
 	let source = local ? "local" : "unanswered";
 	let answer, reason;
@@ -67,11 +67,14 @@ async function answerQuestion(env, question, share, mode) {
 	}
 
 	let saved = false;
-	if (share === true) {
+	// Cached versions with the old checkbox may only share the question, if checked.
+	if (legacyShare !== false) {
+		const lang = /\p{Script=Han}/u.test(question) ? "zh" : "en";
+		const reply = legacyShare === true ? null : answer || (topic || fallback)[lang];
 		try {
 			const result = await env.DB.prepare(
-				"INSERT INTO questions(question, source, topic) VALUES (?, ?, ?)"
-			).bind(question, source, topic?.id || "other").run();
+				"INSERT INTO questions(question, answer, source, topic) VALUES (?, ?, ?, ?)"
+			).bind(question, reply, source, topic?.id || "other").run();
 			saved = result.meta.changes === 1;
 		} catch {
 			// Storage failures must not discard a useful answer.
@@ -105,11 +108,12 @@ export default {
 			if (!(await env.LIMITER.limit({ key: ip })).success) return reject(429);
 			const body = await request.json().catch(() => null);
 			if (typeof body?.question !== "string" || !body.question.trim() || body.question.length > 600 ||
-				typeof body.share !== "boolean" || !["ask", "share"].includes(body.mode) ||
+				(body.share !== undefined && typeof body.share !== "boolean") ||
+				!["ask", "local", "share"].includes(body.mode) ||
 				(body.mode === "share" && !body.share) ||
 				typeof body.token !== "string" || !body.token || body.token.length > 2048) return reject(400);
 			if (!await verify(body.token, env)) return reject(403);
-			const result = await answerQuestion(env, body.question.trim(), body.share, body.mode);
+			const result = await answerQuestion(env, body.question.trim(), body.mode, body.share);
 			return Response.json(result, { headers });
 		} catch {
 			return reject(503);

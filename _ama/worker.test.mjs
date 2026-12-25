@@ -26,7 +26,7 @@ function fixture(t) {
 		AI: { run: async (_, options) => { calls.push(options); return { response: "Test answer" }; } }
 	};
 	function post(data = {}, headers = {}) {
-		const body = JSON.stringify({ question: "What is PrivCode?", share: false, mode: "ask", token: "test", ...data });
+		const body = JSON.stringify({ question: "What is PrivCode?", mode: "ask", token: "test", ...data });
 		return worker.fetch(new Request("https://worker.example.org/ask", {
 			method: "POST", body, headers: {
 				"Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(body)),
@@ -50,34 +50,45 @@ test("FAQ routing in both languages leaves specific questions to AI", () => {
 	}
 });
 
-test("local questions cost no calls and sharing only records a single question", async t => {
+test("the default FAQ path stores one localized answer without invoking AI", async t => {
 	const { post, calls, rows } = fixture(t);
 	const question = "你研究什么？";
-	assert.equal((await (await post({ question })).json()).source, "local");
-	assert.equal(rows().length, 0);
-	await post({ question, share: true, mode: "share" });
-	assert.equal(rows()[0].source, "local");
-	assert.equal(rows()[0].question, question);
-	assert.equal(rows()[0].topic, "research");
-	await post({ question: "Unrecognized FAQ after a site update", mode: "share", share: true });
-	assert.equal(calls.length, 0);
-});
-
-test("AI receives one question, with consent independent of processing", async t => {
-	const { post, calls, rows } = fixture(t);
-	assert.equal((await (await post()).json()).answer, "Test answer");
-	assert.equal(rows().length, 0);
-	const question = "What's the difference between AgentArk and MOPD?";
-	const result = await (await post({ question, share: true })).json();
+	const result = await (await post({ question, mode: "local" })).json();
+	assert.equal(result.source, "local");
 	assert.equal(result.saved, true);
 	assert.equal(rows().length, 1);
 	assert.equal(rows()[0].question, question);
-	assert.equal(rows()[0].source, "ai");
-	assert.equal(calls[1].max_tokens, 500);
-	assert.deepEqual(calls[1].messages.slice(1), [{ role: "user", content: question }]);
+	assert.equal(rows()[0].answer, classify(question).local.zh);
+	assert.equal(rows()[0].topic, "research");
+	await post({ question: "Unrecognized FAQ after a site update", mode: "local" });
+	assert.equal(calls.length, 0);
 });
 
-test("invalid consent, oversized requests, unauthorized origins, failed verification and rate limits fail closed", async t => {
+test("the default AI path saves the reply and never adds requester identifiers", async t => {
+	const { post, calls, rows } = fixture(t);
+	const question = "What's the difference between AgentArk and MOPD?";
+	const result = await (await post({ question, answer: "forged", user: "ignored" })).json();
+	assert.equal(result.saved, true);
+	assert.equal(rows().length, 1);
+	assert.deepEqual(Object.keys(rows()[0]).sort(), ["answer", "created_at", "id", "question", "source", "topic"]);
+	assert.equal(rows()[0].question, question);
+	assert.equal(rows()[0].source, "ai");
+	assert.equal(rows()[0].answer, "Test answer");
+	assert.equal(rows()[0].answer, result.answer);
+	assert.equal(calls[0].max_tokens, 500);
+	assert.deepEqual(calls[0].messages.slice(1), [{ role: "user", content: question }]);
+});
+
+test("cached pages retain their previous question-only opt-in behavior", async t => {
+	const { post, rows } = fixture(t);
+	assert.equal((await (await post({ share: false })).json()).saved, false);
+	assert.equal(rows().length, 0);
+	await post({ share: true, mode: "share", question: "What is MOPD?" });
+	assert.equal(rows().length, 1);
+	assert.equal(rows()[0].answer, null);
+});
+
+test("invalid flags, oversized requests, unauthorized origins, failed verification and rate limits fail closed", async t => {
 	const { post, verify, env, calls, rows } = fixture(t);
 	assert.equal((await post({ share: "false" })).status, 400);
 	assert.equal((await post({ question: "x".repeat(601) })).status, 400);
@@ -85,10 +96,10 @@ test("invalid consent, oversized requests, unauthorized origins, failed verifica
 	assert.equal((await post({}, { "Content-Length": "9000" })).status, 413);
 	for (const invalid of [{ hostname: "bad.example.org" }, { action: "other" }, { success: false }]) {
 		Object.assign(verify, { hostname: "example.org", action: "ask", success: true }, invalid);
-		assert.equal((await post({ share: true })).status, 403);
+		assert.equal((await post()).status, 403);
 	}
 	env.LIMITER.limit = () => ({ success: false });
-	assert.equal((await post({ share: true })).status, 429);
+	assert.equal((await post()).status, 429);
 	assert.equal(calls.length + rows().length, 0);
 });
 
@@ -104,7 +115,7 @@ test("only one concurrent request can take the last daily slot", async t => {
 test("delivery survives a log failure, model calls stop if quota storage fails", async t => {
 	const { post, calls, sql } = fixture(t);
 	sql.exec("DROP TABLE questions");
-	const result = await (await post({ share: true })).json();
+	const result = await (await post()).json();
 	assert.equal(result.saved, false);
 	assert.equal(result.answer, "Test answer");
 	sql.exec("DROP TABLE daily_usage");
@@ -115,7 +126,7 @@ test("delivery survives a log failure, model calls stop if quota storage fails",
 test("daily cleanup removes expired questions", async t => {
 	const { post, sql, rows, env } = fixture(t);
 	sql.exec("INSERT INTO questions(created_at,question,source,topic) VALUES(datetime('now','-31 days'),'old','ai','other')");
-	await post({ share: true });
+	await post();
 	await worker.scheduled({}, env);
 	assert.equal(rows().length, 1);
 	assert.equal(rows()[0].question, "What is PrivCode?");

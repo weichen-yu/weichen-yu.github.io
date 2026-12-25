@@ -6,6 +6,12 @@ const mopd = ["MOPD", "https://arxiv.org/abs/2605.12652"];
 const vision = ["The Vision Wormhole", "https://arxiv.org/abs/2602.15382"];
 const agentArk = ["AgentArk", "https://arxiv.org/abs/2602.03955"];
 const omni = ["Omni-Attack", "https://openaccess.thecvf.com/content/CVPR2026/papers/Hu_Omni-Attack_Adversarial_Attacks_on_Open-Ended_VQA_in_Black-Box_Multimodal_LLMs_CVPR_2026_paper.pdf"];
+export const fallback = {
+	en: "I couldn’t find that in the FAQ. Try asking about Weichen’s research, education, internships, or posts.",
+	zh: "常见问答中没有找到这个问题的答案。可以试着问问 Weichen 的研究、教育经历、实习或文章。",
+	links: [email]
+};
+
 export const topics = [
 	{
 		id: "contact",

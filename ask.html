@@ -10,7 +10,7 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="stylesheet" href="assets/css/main.css" />
-		<link rel="stylesheet" href="assets/css/ask.css" />
+		<link rel="stylesheet" href="assets/css/ask.css?v=3" />
 		<link rel="icon" href="images/ask.svg" type="image/svg+xml" />
 	</head>
 	<body class="single is-preload">
@@ -89,8 +89,8 @@
 							</button>
 						</div>
 						<div id="privacy" hidden>
-							<label><input type="checkbox" id="share" autocomplete="off" /> Allow Weichen to save this question for 30 days to improve answers.</label>
-							<p>Questions outside the FAQ go to Cloudflare Workers AI. Please avoid personal details.</p>
+							<p>Weichen saves questions and answers for 30 days without recording who asked. Please omit personal details. Questions outside the FAQ go to Cloudflare Workers AI.</p>
+							<p lang="zh-CN">问答保留 30 天，不记录提问者身份。请勿填写个人信息。常见问题以外的提问会发送给 Cloudflare Workers AI。</p>
 						</div>
 						<div id="challenge"></div>
 					</form>
@@ -123,6 +123,6 @@
 		<script src="assets/js/breakpoints.min.js"></script>
 		<script src="assets/js/util.js"></script>
 		<script src="assets/js/main.js"></script>
-		<script type="module" src="assets/js/ask.js?v=2"></script>
+		<script type="module" src="assets/js/ask.js?v=3"></script>
 	</body>
 </html>

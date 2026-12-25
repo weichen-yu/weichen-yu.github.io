@@ -1,24 +1,16 @@
-import { classify, topics } from "./ask-topics.js";
+import { classify, topics, fallback } from "./ask-topics.js?v=3";
 
 const wrapper = document.querySelector("#wrapper");
 const form = document.querySelector("#composer");
 const input = document.querySelector("#question");
 const messages = document.querySelector("#messages");
 const reset = document.querySelector("#reset");
-const share = document.querySelector("#share");
 const send = form.querySelector("button");
 const challenge = document.querySelector("#challenge");
 const { api, sitekey } = form.dataset;
 const hybrid = Boolean(api && sitekey);
 document.querySelector("#privacy").hidden = !hybrid;
 if (hybrid) input.setAttribute("aria-describedby", "privacy");
-
-const email = ["wyu3@andrew.cmu.edu", "mailto:wyu3@andrew.cmu.edu"];
-const fallback = {
-	en: "I couldn’t find that in the FAQ. Try asking about Weichen’s research, education, internships, or posts.",
-	zh: "常见问答中没有找到这个问题的答案。可以试着问问 Weichen 的研究、教育经历、实习或文章。",
-	links: [email]
-};
 
 let pending;
 let loading;
@@ -44,7 +36,7 @@ function loadTurnstile() {
 	return loading;
 }
 
-async function requestAnswer(question, mode, share, signal) {
+async function requestAnswer(question, mode, signal) {
 	const token = await new Promise((resolve, reject) => {
 		signal.addEventListener("abort", () => reject(signal.reason), { once: true });
 		loadTurnstile().then(() => {
@@ -68,7 +60,7 @@ async function requestAnswer(question, mode, share, signal) {
 		credentials: "omit",
 		referrerPolicy: "no-referrer",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ question, mode, share, token })
+		body: JSON.stringify({ question, mode, token })
 	});
 	if (response.status === 429) return { reason: "rate" };
 	if (!response.ok) throw new Error("Request failed");
@@ -99,7 +91,6 @@ function render(answer, text, links, note = "") {
 }
 
 function clearInput() {
-	share.checked = false;
 	input.value = "";
 	input.style.height = "";
 }
@@ -109,7 +100,6 @@ async function ask(question) {
 	const chinese = /\p{Script=Han}/u.test(question);
 	const lang = chinese ? "zh" : "en";
 	const { local, topic } = classify(question);
-	const save = hybrid && share.checked;
 	const prompt = document.createElement("p");
 	prompt.className = "question";
 	prompt.textContent = question;
@@ -122,7 +112,7 @@ async function ask(question) {
 	clearInput();
 	input.focus();
 
-	if (!hybrid || (local && !save)) {
+	if (!hybrid) {
 		const item = local || topic || fallback;
 		render(answer, item[lang], item.links);
 		return;
@@ -133,9 +123,9 @@ async function ask(question) {
 	send.disabled = true;
 	const timeout = setTimeout(() => controller.abort(), 45000);
 	render(answer, local?.[lang] || (chinese ? "正在查询…" : "Checking the site…"),
-		local?.links || [], local ? (chinese ? "正在保存…" : "Saving question…") : "");
+		local?.links || []);
 
-	const result = await requestAnswer(question, local ? "share" : "ask", save, controller.signal)
+	const result = await requestAnswer(question, local ? "local" : "ask", controller.signal)
 		.catch(() => ({ reason: "unavailable" }));
 	clearTimeout(timeout);
 	controller.abort(); // Dispose of the single-use verification widget.
@@ -154,10 +144,8 @@ async function ask(question) {
 	} else if (!local && result.reason) {
 		notes.push(chinese ? "AI 暂时不可用，请稍后再试。" : "AI is unavailable. Please try again later.");
 	}
-	if (save) {
-		notes.push(result.saved
-			? (chinese ? "已向 Weichen 分享这条问题。" : "Question shared with Weichen.")
-			: (chinese ? "未能确认问题已保存。" : "Couldn’t confirm that your question was saved."));
+	if (!result.saved && result.reason !== "rate") {
+		notes.push(chinese ? "未能确认问答已保存。" : "Couldn’t confirm that this Q&A was saved.");
 	}
 	render(answer, result.answer || item[lang], result.answer && !topic ? [] : item.links, notes.join(" "));
 }
